@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diagnóstico Saitek para MSFS 2024</title>
+  <meta name="description" content="Formulario independiente para generar un prompt de diagnóstico técnico para instrumentos Saitek en Microsoft Flight Simulator 2024.">
+  <style>
+    :root {
+      --background: #f1f6f8;
+      --foreground: #10253f;
+      --card: #ffffff;
+      --border: #ccdde4;
+      --muted: #e9f7fa;
+      --muted-foreground: #587087;
+      --primary: #087f8c;
+      --destructive: #b42318;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--background); color: var(--foreground); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .page-shell { max-width: 1080px; margin: 0 auto; padding: 2rem 1rem 4rem; }
+    .page-header { display: grid; grid-template-columns: auto 1fr; gap: 1rem; align-items: start; margin-bottom: 1.5rem; }
+    .brand-mark { display: grid; place-items: center; width: 3.2rem; height: 3.2rem; border-radius: .9rem; background: linear-gradient(145deg, #087f8c, #18b9c8); color: white; font-size: 1.5rem; font-weight: 850; }
+    h1 { margin: 0; font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.05; letter-spacing: -.035em; }
+    .page-header p { margin: .65rem 0 0; color: var(--muted-foreground); line-height: 1.55; }
+    #saitek-diagnostic-form { border: 1px solid var(--border); border-radius: 1.25rem; background: var(--card); padding: 1.25rem; box-shadow: 0 14px 38px rgba(23, 57, 82, .08); }
+    .form-control, .form-select { width: 100%; border: 1px solid #b8ced8; border-radius: .7rem; background: white; color: var(--foreground); padding: .72rem .8rem; font: inherit; outline: none; }
+    .form-control:focus, .form-select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(8, 127, 140, .14); }
+    textarea.form-control { resize: vertical; line-height: 1.45; }
+    .btn { border: 0; border-radius: .72rem; padding: .85rem 1.05rem; cursor: pointer; font: inherit; font-weight: 800; }
+    .btn-primary { background: var(--primary); color: white; }
+    .viz-controls { display: flex; flex-wrap: wrap; gap: .75rem; }
+    .text-muted { color: var(--muted-foreground); }
+    .text-destructive { color: var(--destructive); font-weight: 700; }
+    @media (max-width: 520px) {
+      .page-header { grid-template-columns: 1fr; }
+      #saitek-diagnostic-form { padding: .9rem; }
+      .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-shell">
+    <header class="page-header">
+      <div class="brand-mark" aria-hidden="true">S</div>
+      <div>
+        <h1>Diagnóstico Saitek para MSFS 2024</h1>
+        <p>Completa la información, genera el prompt y cópialo en ChatGPT para recibir un diagnóstico técnico.</p>
+      </div>
+    </header>
+<div id="saitek-diagnostic-form">
+  <form id="saitekForm" novalidate>
+    <p class="text-muted">Completa lo que conozcas. Los campos marcados con * son necesarios para generar el prompt.</p>
+
+    <details open>
+      <summary>1. Simulador y sesión</summary>
+      <div class="form-grid section-body">
+        <label>Fecha del diagnóstico
+          <input id="diagnosticDate" class="form-control" type="date" value="2026-08-23">
+        </label>
+        <label>Versión/build de MSFS 2024
+          <input id="msfsVersion" class="form-control" type="text" placeholder="Ej.: 1.x.x.x">
+        </label>
+        <label>Plataforma
+          <select id="platform" class="form-select">
+            <option value="Microsoft Store / Xbox app">Microsoft Store / Xbox app</option>
+            <option value="Steam">Steam</option>
+            <option value="Otra / no sé">Otra / no sé</option>
+          </select>
+        </label>
+        <label>Edición
+          <select id="edition" class="form-select">
+            <option value="No indicada">No indicada</option>
+            <option value="Standard">Standard</option>
+            <option value="Deluxe">Deluxe</option>
+            <option value="Premium Deluxe">Premium Deluxe</option>
+            <option value="Aviator">Aviator</option>
+          </select>
+        </label>
+        <label>Aeronave usada en la prueba
+          <input id="aircraft" class="form-control" type="text" placeholder="Ej.: Cessna 172 G1000">
+        </label>
+        <label>¿Funcionan en MSFS 2020?
+          <select id="works2020" class="form-select">
+            <option value="No probado">No probado</option>
+            <option value="Sí">Sí</option>
+            <option value="No">No</option>
+            <option value="Parcialmente">Parcialmente</option>
+          </select>
+        </label>
+      </div>
+    </details>
+
+    <details open>
+      <summary>2. Computadora</summary>
+      <div class="form-grid section-body">
+        <label>Marca y modelo *
+          <input id="pcModel" class="form-control" type="text" required placeholder="Ej.: Dell Alienware Aurora R16">
+        </label>
+        <label>Procesador (CPU)
+          <input id="cpu" class="form-control" type="text" placeholder="Ej.: Intel Core i7-14700KF">
+        </label>
+        <label>Tarjeta de video (GPU)
+          <input id="gpu" class="form-control" type="text" placeholder="Ej.: NVIDIA RTX 4070 Super">
+        </label>
+        <label>Memoria de video (VRAM)
+          <input id="vram" class="form-control" type="text" placeholder="Ej.: 12 GB">
+        </label>
+        <label>Memoria RAM
+          <input id="ram" class="form-control" type="text" placeholder="Ej.: 32 GB DDR5">
+        </label>
+        <label>Disco donde está MSFS
+          <input id="storage" class="form-control" type="text" placeholder="Ej.: SSD NVMe 2 TB">
+        </label>
+        <label>Espacio libre
+          <input id="freeSpace" class="form-control" type="text" placeholder="Ej.: 450 GB">
+        </label>
+        <label>Windows y compilación *
+          <input id="windowsVersion" class="form-control" type="text" required placeholder="Ej.: Windows 11 24H2, build 26100">
+        </label>
+        <label>Placa madre / BIOS
+          <input id="motherboard" class="form-control" type="text" placeholder="Modelo y versión si los conoce">
+        </label>
+        <label>Monitores o realidad virtual
+          <input id="displaySetup" class="form-control" type="text" placeholder="Resolución, cantidad, casco VR">
+        </label>
+      </div>
+    </details>
+
+    <details open>
+      <summary>3. Instrumentos Saitek / Logitech</summary>
+      <p class="text-muted section-note">Marca cada equipo conectado, indica cantidad y su estado actual.</p>
+      <div id="instrumentList" class="instrument-list">
+        <div class="instrument-row" data-name="Pro Flight Yoke System">
+          <label class="form-check"><input class="instrument-enabled" type="checkbox"> Pro Flight Yoke System</label>
+          <label>Cantidad<input class="instrument-qty form-control" type="number" min="1" max="12" value="1"></label>
+          <label>Estado<select class="instrument-state form-select"><option>No funciona</option><option>Intermitente</option><option>Parcial</option><option>Funciona</option><option>No probado</option></select></label>
+        </div>
+        <div class="instrument-row" data-name="Pro Flight Throttle Quadrant">
+          <label class="form-check"><input class="instrument-enabled" type="checkbox"> Pro Flight Throttle Quadrant</label>
+          <label>Cantidad<input class="instrument-qty form-control" type="number" min="1" max="12" value="1"></label>
+          <label>Estado<select class="instrument-state form-select"><option>No funciona</option><option>Intermitente</option><option>Parcial</option><option>Funciona</option><option>No probado</option></select></label>
+        </div>
+        <div class="instrument-row" data-name="Pro Flight Rudder Pedals">
+          <label class="form-check"><input class="instrument-enabled" type="checkbox"> Pro Flight Rudder Pedals</label>
+          <label>Cantidad<input class="instrument-qty form-control" type="number" min="1" max="12" value="1"></label>
+          <label>Estado<select class="instrument-state form-select"><option>No funciona</option><option>Intermitente</option><option>Parcial</option><option>Funciona</option><option>No probado</option></select></label>
+        </div>
+        <div class="instrument-row" data-name="Pro Flight Switch Panel">
+          <label class="form-check"><input class="instrument-enabled" type="checkbox"> Pro Flight Switch Panel</label>
+          <label>Cantidad<input class="instrument-qty form-control" type="number" min="1" max="12" value="1"></label>
+          <label>Estado<select class="instrument-state form-select"><option>No funciona</option><option>Intermitente</option><option>Parcial</option><option>Funciona</option><option>No probado</option></select></label>
+        </div>
+        <div class="instrument-row" data-name="Pro Flight Multi Panel">
+          <label class="form-check"><input class="instrument-enabled" type="checkbox"> Pro Flight Multi Panel</label>
+          <label>Cantidad<input class="instrument-qty form-control" type="number" min="1" max="12" value="1"></label>
+          <label>Estado<select class="instrument-state form-select"><option>No funciona</option><option>Intermitente</option><option>Parcial</option><option>Funciona</option><option>No probado</option></select></label>
+        </div>
+        <div class="instrument-row" data-name="Pro Flight Radio Panel">
+          <label class="form-check"><input class="instrument-enabled" type="checkbox"> Pro Flight Radio Panel</label>
+          <label>Cantidad<input class="instrument-qty form-control" type="number" min="1" max="12" value="1"></label>
+          <label>Estado<select class="instrument-state form-select"><option>No funciona</option><option>Intermitente</option><option>Parcial</option><option>Funciona</option><option>No probado</option></select></label>
+        </div>
+        <div class="instrument-row" data-name="Flight Instrument Panel (FIP)">
+          <label class="form-check"><input class="instrument-enabled" type="checkbox"> Flight Instrument Panel (FIP)</label>
+          <label>Cantidad<input class="instrument-qty form-control" type="number" min="1" max="12" value="1"></label>
+          <label>Estado<select class="instrument-state form-select"><option>No funciona</option><option>Intermitente</option><option>Parcial</option><option>Funciona</option><option>No probado</option></select></label>
+        </div>
+        <div class="instrument-row" data-name="Pro Flight TPM System">
+          <label class="form-check"><input class="instrument-enabled" type="checkbox"> Pro Flight TPM System</label>
+          <label>Cantidad<input class="instrument-qty form-control" type="number" min="1" max="12" value="1"></label>
+          <label>Estado<select class="instrument-state form-select"><option>No funciona</option><option>Intermitente</option><option>Parcial</option><option>Funciona</option><option>No probado</option></select></label>
+        </div>
+        <div class="instrument-row" data-name="X52 / X52 Pro">
+          <label class="form-check"><input class="instrument-enabled" type="checkbox"> X52 / X52 Pro</label>
+          <label>Cantidad<input class="instrument-qty form-control" type="number" min="1" max="12" value="1"></label>
+          <label>Estado<select class="instrument-state form-select"><option>No funciona</option><option>Intermitente</option><option>Parcial</option><option>Funciona</option><option>No probado</option></select></label>
+        </div>
+        <div class="instrument-row" data-name="X55 / X56 HOTAS">
+          <label class="form-check"><input class="instrument-enabled" type="checkbox"> X55 / X56 HOTAS</label>
+          <label>Cantidad<input class="instrument-qty form-control" type="number" min="1" max="12" value="1"></label>
+          <label>Estado<select class="instrument-state form-select"><option>No funciona</option><option>Intermitente</option><option>Parcial</option><option>Funciona</option><option>No probado</option></select></label>
+        </div>
+      </div>
+      <div class="form-grid section-body">
+        <label>Otros instrumentos, modelo o revisión exacta
+          <textarea id="otherInstruments" class="form-control" rows="3" placeholder="Incluya número de unidades y estado"></textarea>
+        </label>
+        <label>Números de hardware o revisión
+          <textarea id="hardwareRevisions" class="form-control" rows="3" placeholder="Si aparecen en la etiqueta del dispositivo"></textarea>
+        </label>
+      </div>
+    </details>
+
+    <details>
+      <summary>4. Conexiones USB y energía</summary>
+      <div class="form-grid section-body">
+        <label>Equipos conectados directamente al PC
+          <textarea id="directUsb" class="form-control" rows="3" placeholder="Dispositivo y puerto usado"></textarea>
+        </label>
+        <label>Equipos conectados a un hub
+          <textarea id="hubUsb" class="form-control" rows="3" placeholder="Dispositivo y hub usado"></textarea>
+        </label>
+        <label>¿El hub tiene fuente externa?
+          <select id="poweredHub" class="form-select"><option>No indicado</option><option>Sí</option><option>No</option><option>No uso hub</option></select>
+        </label>
+        <label>Marca/modelo del hub y potencia
+          <input id="hubModel" class="form-control" type="text" placeholder="Ej.: 7 puertos, fuente 12 V / 3 A">
+        </label>
+        <label>Puertos probados
+          <input id="portsTested" class="form-control" type="text" placeholder="USB 2.0, 3.x, frontal, trasero, USB-C">
+        </label>
+        <label>¿Windows emite sonidos de desconexión?
+          <select id="disconnectSounds" class="form-select"><option>No indicado</option><option>Sí</option><option>No</option><option>A veces</option></select>
+        </label>
+        <label>¿Se desactivó la suspensión selectiva USB?
+          <select id="usbPowerSetting" class="form-select"><option>No probado</option><option>Sí</option><option>No</option></select>
+        </label>
+        <label>Otros periféricos USB de alto consumo
+          <input id="otherUsb" class="form-control" type="text" placeholder="Cámaras, VR, discos externos, iluminación">
+        </label>
+      </div>
+    </details>
+
+    <details>
+      <summary>5. Controladores, plugins y utilidades</summary>
+      <div class="form-grid section-body">
+        <label>Controlador Logitech/Saitek y versión
+          <input id="driverVersion" class="form-control" type="text" placeholder="Nombre, versión y origen">
+        </label>
+        <label>Plugin para MSFS y versión
+          <input id="pluginVersion" class="form-control" type="text" placeholder="Nombre, versión y carpeta">
+        </label>
+        <label>Utilidades instaladas
+          <input id="utilities" class="form-control" type="text" placeholder="SPAD.neXt, AxisAndOhs, FSUIPC, DCS plugins">
+        </label>
+        <label>Complementos relevantes
+          <input id="addons" class="form-control" type="text" placeholder="Aviones, perfiles, software de cabina">
+        </label>
+        <label>Antivirus o seguridad adicional
+          <input id="securitySoftware" class="form-control" type="text" placeholder="Además de Microsoft Defender">
+        </label>
+        <label>¿Se ejecutó como administrador?
+          <select id="adminTest" class="form-select"><option>No probado</option><option>Sí</option><option>No</option></select>
+        </label>
+      </div>
+    </details>
+
+    <details open>
+      <summary>6. Problema y pruebas realizadas</summary>
+      <div class="form-stack section-body">
+        <label>Explicación detallada del problema *
+          <textarea id="problemDescription" class="form-control" rows="6" required placeholder="Qué ocurre, qué debería ocurrir, con qué panel y en qué momento"></textarea>
+        </label>
+        <div class="form-grid">
+          <label>Cuándo comenzó
+            <input id="problemStart" class="form-control" type="text" placeholder="Después de una actualización, instalación o cambio de USB">
+          </label>
+          <label>Frecuencia
+            <select id="frequency" class="form-select"><option>No indicada</option><option>Siempre</option><option>Intermitente</option><option>Solo al iniciar</option><option>Durante el vuelo</option><option>Después de suspensión</option></select>
+          </label>
+          <label>¿Afecta todas las aeronaves?
+            <select id="allAircraft" class="form-select"><option>No probado</option><option>Sí</option><option>No</option><option>Solo aeronaves de terceros</option></select>
+          </label>
+          <label>¿Aparece en Administrador de dispositivos?
+            <select id="deviceManager" class="form-select"><option>No probado</option><option>Sí, sin error</option><option>Sí, con advertencia</option><option>No aparece</option><option>Aparece y desaparece</option></select>
+          </label>
+          <label>¿Responde en joy.cpl?
+            <select id="joyCpl" class="form-select"><option>No probado</option><option>Sí</option><option>No</option><option>Parcialmente</option></select>
+          </label>
+          <label>¿MSFS detecta el dispositivo?
+            <select id="msfsDetection" class="form-select"><option>No probado</option><option>Sí</option><option>No</option><option>Lo detecta sin asignaciones</option><option>Intermitente</option></select>
+          </label>
+        </div>
+        <label>Mensajes de error o eventos de Windows
+          <textarea id="errors" class="form-control" rows="3" placeholder="Copie el texto exacto si es posible"></textarea>
+        </label>
+        <label>Soluciones ya intentadas y resultado
+          <textarea id="attemptedFixes" class="form-control" rows="4" placeholder="Reinstalaciones, puertos, reinicios, perfiles, cambios de energía"></textarea>
+        </label>
+        <label>Notas, capturas o datos adicionales
+          <textarea id="extraNotes" class="form-control" rows="3" placeholder="Nombres de archivos, capturas disponibles o cualquier detalle útil"></textarea>
+        </label>
+      </div>
+    </details>
+
+    <p id="formError" class="text-destructive" role="alert" hidden></p>
+    <div class="viz-controls">
+      <button class="btn btn-primary" type="submit">Generar prompt de diagnóstico</button>
+    </div>
+  </form>
+
+  <section id="outputSection" class="output-section" hidden>
+    <label for="promptOutput">Prompt listo para ejecutar</label>
+    <textarea id="promptOutput" class="form-control" rows="20" readonly></textarea>
+    <div class="viz-controls">
+      <button id="copyPrompt" class="btn btn-primary" type="button">Copiar prompt</button>
+    </div>
+    <p id="copyStatus" class="text-muted" role="status">Después de copiarlo, pégalo como un mensaje nuevo en este chat.</p>
+  </section>
+</div>
+
+<style>
+  #saitek-diagnostic-form {
+    color: var(--foreground);
+    display: grid;
+    gap: 1rem;
+  }
+
+  #saitek-diagnostic-form form,
+  #saitek-diagnostic-form .form-stack,
+  #saitek-diagnostic-form .output-section {
+    display: grid;
+    gap: 1rem;
+  }
+
+  #saitek-diagnostic-form details {
+    border-bottom: 1px solid var(--border);
+    padding-block: 0.4rem 1rem;
+  }
+
+  #saitek-diagnostic-form summary {
+    cursor: pointer;
+    font-weight: 650;
+    padding-block: 0.6rem;
+  }
+
+  #saitek-diagnostic-form label {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  #saitek-diagnostic-form .form-check {
+    align-items: center;
+    display: flex;
+    gap: 0.55rem;
+  }
+
+  #saitek-diagnostic-form .form-grid {
+    display: grid;
+    gap: 0.9rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  }
+
+  #saitek-diagnostic-form .section-body {
+    margin-top: 0.8rem;
+  }
+
+  #saitek-diagnostic-form .section-note {
+    margin-block: 0.6rem;
+  }
+
+  #saitek-diagnostic-form .instrument-list {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  #saitek-diagnostic-form .instrument-row {
+    align-items: end;
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    gap: 0.7rem;
+    grid-template-columns: minmax(12rem, 2fr) minmax(5rem, 0.6fr) minmax(9rem, 1fr);
+    padding-block: 0.65rem;
+  }
+
+  #saitek-diagnostic-form .output-section {
+    border-top: 1px solid var(--border);
+    padding-top: 1rem;
+  }
+
+  @media (max-width: 560px) {
+    #saitek-diagnostic-form .instrument-row {
+      align-items: stretch;
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    const root = document.getElementById("saitek-diagnostic-form");
+    const form = root.querySelector("#saitekForm");
+    const outputSection = root.querySelector("#outputSection");
+    const output = root.querySelector("#promptOutput");
+    const errorBox = root.querySelector("#formError");
+    const copyButton = root.querySelector("#copyPrompt");
+    const copyStatus = root.querySelector("#copyStatus");
+    const lineBreak = String.fromCharCode(10);
+
+    function field(id) {
+      const element = root.querySelector("#" + id);
+      return element && element.value.trim() ? element.value.trim() : "No indicado";
+    }
+
+    function instruments() {
+      return Array.from(root.querySelectorAll(".instrument-row"))
+        .filter(function (row) {
+          return row.querySelector(".instrument-enabled").checked;
+        })
+        .map(function (row) {
+          const name = row.getAttribute("data-name");
+          const quantity = row.querySelector(".instrument-qty").value || "1";
+          const state = row.querySelector(".instrument-state").value;
+          return "- " + name + " — cantidad: " + quantity + "; estado: " + state;
+        });
+    }
+
+    function section(title, rows) {
+      return [title].concat(rows).join(lineBreak);
+    }
+
+    function buildPrompt(instrumentRows) {
+      const otherDevices = field("otherInstruments");
+      const inventory = instrumentRows.slice();
+      if (otherDevices !== "No indicado") {
+        inventory.push("- Otros: " + otherDevices);
+      }
+
+      const parts = [
+        "Actúa como especialista sénior en Microsoft Flight Simulator 2024, Windows y programación/integración de instrumentos Saitek/Logitech Pro Flight. Analiza los datos siguientes y crea un diagnóstico práctico, seguro y ordenado por probabilidad. Si falta un dato crítico, formula primero un máximo de 5 preguntas concretas; si no es crítico, continúa y marca la suposición.",
+        section("FECHA Y SIMULADOR", [
+          "- Fecha: " + field("diagnosticDate"),
+          "- MSFS 2024 versión/build: " + field("msfsVersion"),
+          "- Plataforma: " + field("platform"),
+          "- Edición: " + field("edition"),
+          "- Aeronave de prueba: " + field("aircraft"),
+          "- Resultado en MSFS 2020: " + field("works2020")
+        ]),
+        section("COMPUTADORA", [
+          "- Marca/modelo: " + field("pcModel"),
+          "- CPU: " + field("cpu"),
+          "- GPU: " + field("gpu"),
+          "- VRAM: " + field("vram"),
+          "- RAM: " + field("ram"),
+          "- Almacenamiento de MSFS: " + field("storage"),
+          "- Espacio libre: " + field("freeSpace"),
+          "- Windows/build: " + field("windowsVersion"),
+          "- Placa madre/BIOS: " + field("motherboard"),
+          "- Monitores/VR: " + field("displaySetup")
+        ]),
+        section("INSTRUMENTOS", inventory.length ? inventory : ["- Ningún instrumento seleccionado"]),
+        section("CONEXIONES USB Y ENERGÍA", [
+          "- Conectados directamente: " + field("directUsb"),
+          "- Conectados mediante hub: " + field("hubUsb"),
+          "- Hub con fuente externa: " + field("poweredHub"),
+          "- Hub/modelo/potencia: " + field("hubModel"),
+          "- Puertos probados: " + field("portsTested"),
+          "- Sonidos de desconexión: " + field("disconnectSounds"),
+          "- Suspensión selectiva USB desactivada: " + field("usbPowerSetting"),
+          "- Otros periféricos USB: " + field("otherUsb")
+        ]),
+        section("CONTROLADORES Y SOFTWARE", [
+          "- Controlador Logitech/Saitek: " + field("driverVersion"),
+          "- Plugin para MSFS: " + field("pluginVersion"),
+          "- Utilidades: " + field("utilities"),
+          "- Complementos: " + field("addons"),
+          "- Antivirus/seguridad: " + field("securitySoftware"),
+          "- Prueba como administrador: " + field("adminTest"),
+          "- Revisiones de hardware: " + field("hardwareRevisions")
+        ]),
+        section("PROBLEMA", [
+          "- Descripción: " + field("problemDescription"),
+          "- Inicio del problema: " + field("problemStart"),
+          "- Frecuencia: " + field("frequency"),
+          "- Afecta todas las aeronaves: " + field("allAircraft"),
+          "- Administrador de dispositivos: " + field("deviceManager"),
+          "- Prueba joy.cpl: " + field("joyCpl"),
+          "- Detección en MSFS: " + field("msfsDetection"),
+          "- Errores/eventos: " + field("errors"),
+          "- Soluciones intentadas y resultado: " + field("attemptedFixes"),
+          "- Notas adicionales: " + field("extraNotes")
+        ]),
+        section("INSTRUCCIONES PARA EL DIAGNÓSTICO", [
+          "1. Resume el problema y separa hechos, suposiciones y datos faltantes.",
+          "2. Evalúa límites del equipo: CPU, GPU/VRAM, RAM, disco/espacio, Windows, USB, energía y cantidad de pantallas. Distingue rendimiento gráfico de fallas de periféricos.",
+          "3. Lista las causas posibles por categorías: alimentación/ancho de banda USB, enumeración HID, controladores, plugins, perfiles/asignaciones, conflictos de utilidades, permisos, suspensión selectiva, aeronave incompatible y actualización de MSFS/Windows.",
+          "4. Para cada causa indica probabilidad (alta/media/baja), evidencia, prueba de confirmación, resultado esperado, solución y cómo revertirla.",
+          "5. Propón un plan escalonado: comprobaciones rápidas; aislamiento por dispositivo y puerto; controladores/plugins; perfiles de MSFS; registros avanzados; hardware alternativo.",
+          "6. Da instrucciones numeradas con rutas exactas de Windows/MSFS cuando sea posible. No recomiendes descargar controladores de sitios no oficiales.",
+          "7. No sugieras cambiar hardware antes de agotar pruebas gratuitas y reversibles. Advierte antes de borrar perfiles, reinstalar o modificar el Registro y ofrece copia de seguridad.",
+          "8. Incluye una matriz instrumento → prueba → resultado esperado → acción correctiva, y una lista final de los datos que aún conviene recopilar.",
+          "9. Si la información depende de versiones actuales, verifica fuentes oficiales de Microsoft, Flight Simulator y Logitech y enlázalas.",
+          "10. Termina con las 3 acciones de mayor prioridad y el criterio para saber si el problema quedó resuelto."
+        ]),
+        "Responde en español claro. No inventes datos ni versiones."
+      ];
+
+      return parts.join(lineBreak + lineBreak);
+    }
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      const selected = instruments();
+      const missing = [];
+
+      if (field("pcModel") === "No indicado") missing.push("marca y modelo de la computadora");
+      if (field("windowsVersion") === "No indicado") missing.push("versión de Windows");
+      if (!selected.length && field("otherInstruments") === "No indicado") missing.push("al menos un instrumento");
+      if (field("problemDescription") === "No indicado") missing.push("descripción del problema");
+
+      if (missing.length) {
+        errorBox.textContent = "Falta completar: " + missing.join(", ") + ".";
+        errorBox.hidden = false;
+        outputSection.hidden = true;
+        return;
+      }
+
+      errorBox.hidden = true;
+      output.value = buildPrompt(selected);
+      outputSection.hidden = false;
+      copyStatus.textContent = "Prompt generado. Revísalo y pulsa Copiar prompt.";
+      outputSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    copyButton.addEventListener("click", async function () {
+      if (!output.value) return;
+
+      try {
+        await navigator.clipboard.writeText(output.value);
+        copyStatus.textContent = "Copiado. Pégalo como un mensaje nuevo en este chat para ejecutar el diagnóstico.";
+      } catch (error) {
+        output.focus();
+        output.select();
+        const copied = document.execCommand("copy");
+        copyStatus.textContent = copied
+          ? "Copiado. Pégalo como un mensaje nuevo en este chat para ejecutar el diagnóstico."
+          : "No se pudo copiar automáticamente. Selecciona el texto y cópialo manualmente.";
+      }
+    });
+  })();
+</script>
+  </main>
+</body>
+</html>
